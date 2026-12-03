@@ -1,0 +1,202 @@
+/* ==========================================================================
+   Website chat widget
+   Uses the site's design tokens when present, with fallbacks so the widget
+   also looks right on a page without styles.css.
+   ========================================================================== */
+.cw {
+  --cw-ink: var(--ink, #0e1b24);
+  --cw-ink-2: var(--ink-2, #16303a);
+  --cw-paper: var(--paper, #fbf8f3);
+  --cw-sand: var(--sand, #f3ede3);
+  --cw-line: var(--sand-2, #e9e0d2);
+  --cw-gold: var(--gold, #c69c5d);
+  --cw-gold-light: var(--gold-light, #e2c38f);
+  --cw-text: var(--text, #1c2a31);
+  --cw-muted: var(--muted, #5c6a70);
+  --cw-on-dark: var(--on-dark, #f6f1e9);
+  --cw-error: var(--terracotta, #b0502f);
+  --cw-radius: var(--radius-lg, 22px);
+  --cw-ease: var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  --cw-gap: max(16px, env(safe-area-inset-right));
+
+  position: fixed;
+  right: var(--cw-gap);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 90; /* below the site header (100) so the mobile menu covers it */
+  font-family: var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--cw-text);
+}
+.cw *, .cw *::before, .cw *::after { box-sizing: border-box; }
+.cw svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Launcher ---------- */
+.cw-launcher {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cw-ink);
+  color: var(--cw-gold-light);
+  box-shadow: 0 10px 30px -8px rgba(14, 27, 36, 0.55);
+  cursor: pointer;
+  transition: transform 0.3s var(--cw-ease), background-color 0.3s;
+}
+.cw-launcher:hover { transform: translateY(-2px); background: var(--cw-ink-2); }
+.cw-launcher:focus-visible,
+.cw-close:focus-visible,
+.cw-send:focus-visible { outline: 2px solid var(--cw-gold); outline-offset: 3px; }
+.cw-launcher svg { width: 26px; height: 26px; }
+.cw-launcher .cw-icon-close,
+.cw--open .cw-launcher .cw-icon-open { display: none; }
+.cw--open .cw-launcher .cw-icon-close { display: block; }
+
+/* ---------- Panel ---------- */
+.cw-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 32px));
+  height: min(540px, calc(100dvh - 110px));
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--cw-line);
+  border-radius: var(--cw-radius);
+  background: var(--cw-paper);
+  box-shadow: 0 2px 6px rgba(14, 27, 36, 0.06), 0 30px 60px -20px rgba(14, 27, 36, 0.4);
+  transform-origin: bottom right;
+  animation: cw-in 0.35s var(--cw-ease);
+}
+.cw-panel[hidden] { display: none; }
+@keyframes cw-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+
+.cw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 14px 20px;
+  background: var(--cw-ink);
+  color: var(--cw-on-dark);
+}
+.cw-title {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.cw-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cw-close:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* ---------- Messages ---------- */
+.cw-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--cw-sand);
+}
+.cw-log:focus-visible { outline: 2px solid var(--cw-gold); outline-offset: -2px; }
+.cw-msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cw-msg--assistant {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--cw-line);
+  border-bottom-left-radius: 5px;
+}
+.cw-msg--user {
+  align-self: flex-end;
+  background: var(--cw-ink);
+  color: var(--cw-on-dark);
+  border-bottom-right-radius: 5px;
+}
+.cw-msg--error { border-color: var(--cw-error); color: var(--cw-error); }
+
+.cw-typing { display: flex; gap: 5px; padding: 14px 16px; }
+.cw-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cw-muted);
+  animation: cw-dot 1.2s infinite ease-in-out;
+}
+.cw-typing { align-items: center; }
+.cw-typing-note { margin-left: 6px; color: var(--cw-muted); font-size: 0.875em; }
+.cw-typing span:nth-child(2) { animation-delay: 0.15s; }
+.cw-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes cw-dot { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---------- Input ---------- */
+.cw-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--cw-line);
+  background: var(--cw-paper);
+}
+.cw-input {
+  flex: 1;
+  height: 44px;
+  max-height: 120px;
+  padding: 10px 14px;
+  border: 1px solid var(--cw-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--cw-text);
+  font: inherit;
+  resize: none;
+}
+.cw-input--tall { height: 96px; }
+.cw-input::placeholder { color: var(--cw-muted); }
+.cw-input:focus { outline: none; border-color: var(--cw-gold); box-shadow: 0 0 0 3px rgba(198, 156, 93, 0.25); }
+.cw-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cw-gold);
+  color: var(--cw-ink);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.cw-send:hover { background: var(--cw-gold-light); }
+.cw-send:disabled { opacity: 0.5; cursor: wait; }
+.cw-send svg { width: 20px; height: 20px; }
+
+/* ---------- Small screens: near full-screen panel ---------- */
+@media (max-width: 480px) {
+  .cw-panel { width: calc(100vw - 24px); height: calc(100dvh - 100px); }
+  .cw { --cw-gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-panel, .cw-typing span { animation: none; }
+  .cw-launcher { transition: none; }
+}
